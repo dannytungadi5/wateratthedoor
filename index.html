@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b11">
+<meta name="description" content="Water at the door? Tap the water level and the house itself shows what to lift, what to switch off, and when to leave.">
+<title>WaterAtTheDoor</title>
+<style>
+  :root{
+    --bg:#080b11; --panel:#101724; --line:#2b3a50; --ink:#eef4fb; --dim:#93a4bb;
+    --water:#1f74bd; --water-edge:#9ad4ff; --warn:#f2c14e; --danger:#e23b3b; --safe:#43a06a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  #root{min-height:100dvh}
+  button{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="app.js"></script>
+</body>
+</html>
