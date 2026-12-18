@@ -53,6 +53,9 @@ const House = defineComponent({
   description: "Cutaway drawing of the house: roof, safe shelf, upstairs windows, breaker and wall socket.",
   props: z.object({
     reachable: reactive(z.boolean()).optional(),
+    upstairs: z.string().optional(),
+    breaker: z.string().optional(),
+    valve: z.string().optional(),
   }),
   component: ({ props }) => {
     const field = useStateField<boolean>("reachable", props.reachable);
@@ -79,14 +82,14 @@ const House = defineComponent({
           <line x1="319" y1="100" x2="319" y2="140" />
         </g>
         <text x="200" y="152" textAnchor="middle" fontSize="9.5" fill="#4d688a" letterSpacing="1.4">
-          UPSTAIRS
+          {props.upstairs || "UPSTAIRS"}
         </text>
         <line x1="18" y1="284" x2="382" y2="284" stroke="#3d5473" strokeWidth="3" />
         <g opacity={lit ? 1 : 0.6}>
           <rect x="38" y="172" width="26" height="30" rx="3" fill="#1d2b3d" stroke={lit ? "#f2c14e" : "#e23b3b"} strokeWidth="2" />
           <line x1="44" y1="182" x2="58" y2="182" stroke={lit ? "#f2c14e" : "#e23b3b"} strokeWidth="2.5" />
           <text x="70" y="191" fontSize="9" fill={lit ? "#7d92ad" : "#e23b3b"} letterSpacing="1">
-            BREAKER
+            {props.breaker || "BREAKER"}
           </text>
         </g>
         <g>
@@ -100,7 +103,7 @@ const House = defineComponent({
           <line x1="212" y1="181" x2="212" y2="199" />
         </g>
         <text x="226" y="194" fontSize="9" fill="#7d92ad" letterSpacing="1">
-          MAIN VALVE
+          {props.valve || "MAIN VALVE"}
         </text>
       </svg>
     );
@@ -414,6 +417,9 @@ const T = {
     backLabel: "Back to the water level",
     callLabel: "Call 112",
     leaveFoot: "Official evacuation orders always come first. This page never overrides them.",
+    lblUpstairs: "UPSTAIRS",
+    lblBreaker: "BREAKER",
+    lblValve: "MAIN VALVE",
     leaveLines: [
       "Take the go-bag, your medicine and your phone.",
       "Do not walk or drive through moving water.",
@@ -477,6 +483,9 @@ const T = {
     backLabel: "Kembali ke level air",
     callLabel: "Telepon 112",
     leaveFoot: "Perintah evakuasi resmi selalu menang. Halaman ini tidak pernah menggantikannya.",
+    lblUpstairs: "LANTAI ATAS",
+    lblBreaker: "MCB",
+    lblValve: "KERAN UTAMA",
     leaveLines: [
       "Bawa tas siaga, obat dan HP.",
       "Jangan jalan atau berkendara menembus air mengalir.",
@@ -503,7 +512,7 @@ leave = LeaveScreen("${t.evac}", ["${t.leaveLines[0]}", "${t.leaveLines[1]}", "$
 
 shell = Shell("${t.headline}", "${t.sub}", [scene, safety, panel, evacDock])
 scene = Scene([house, water, doc, meds, elec, bag])
-house = House($level < 2)
+house = House($level < 2, "${t.lblUpstairs}", "${t.lblBreaker}", "${t.lblValve}")
 water = Water($level)
 
 doc = Item("${t.doc}", "▤", 16, 88, 16, 26, 1, $doc, $level >= 1 && $level < 3, $level == 3)
