@@ -24,7 +24,7 @@ One static page, no backend, no account, no API key, no network calls after the 
 
 The drawing is written as **OpenUI Lang statements**, not as a single hand-built canvas:
 
-```
+\`\`\`
 root = $mode == "leave" ? leave : shell
 shell = Shell("Water at the door? You have ten minutes.", "...", [scene, safety, panel, evacDock])
 scene = Scene([house, water, doc, meds, elec, bag])
@@ -32,34 +32,40 @@ house = House($level < 2)
 water = Water($level)
 doc = Item("Documents", "▤", 16, 88, 16, 26, 1, $doc, $level >= 1 && $level < 3, $level == 3)
 ankle = LevelBtn("Ankle deep", "10 cm", $level == 1, Action([@Set($mode, "water"), @Set($level, 1)]))
-```
+\`\`\`
 
-`src/app.tsx` defines the small components those statements use (page shell, drawing area, house shell, water layer, one object, one level button, one card, one step row, the evacuation screen) and the program the renderer draws. Water height, which objects are up, the current level and the current screen all live in `$variables`; a tap sets one and the drawing follows. Each object in the house is its own statement, so the house is the checklist rather than a list next to a picture.
+\`src/app.tsx\` defines the small components those statements use (page shell, drawing area, house shell, water layer, one object, one level button, one card, one step row, the evacuation screen) and the program the renderer draws. Water height, which objects are up, the current level and the current screen all live in \`$variables\`; a tap sets one and the drawing follows. Each object in the house is its own statement, so the house is the checklist rather than a list next to a picture.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page. Loads the bundle, sets the theme. |
-| `app.js` | Built bundle (React + the OpenUI renderer + the component library). |
-| `src/app.tsx` | Source: component library, OpenUI Lang program, styles. |
-| `sw.js` | Service worker. Network first, cache when offline. |
+| \`index.html\` | The page. Loads the bundle, sets the theme. |
+| \`app.js\` | Built bundle (React + the OpenUI renderer + the component library). |
+| \`src/app.tsx\` | Source: component library, OpenUI Lang program, styles. |
+| \`sw.js\` | Service worker. Network first, cache when offline. |
 
 ## Run it locally
 
-```
+\`\`\`
 python3 -m http.server 8000
-```
+\`\`\`
 
-Then open <http://localhost:8000>.
+Then open.
 
-To rebuild `app.js` from source:
+To rebuild \`app.js\` from source:
 
-```
+\`\`\`
 npm install react react-dom @openuidev/react-lang @openuidev/lang-core esbuild
 npx esbuild src/app.tsx --bundle --outfile=app.js --loader:.tsx=tsx \
-  --define:process.env.NODE_ENV='"production"' --minify
-```
+ --define:process.env.NODE_ENV='"production"' --minify
+\`\`\`
+
+## Why this exists
+
+Indonesia's national disaster agency (BNPB) counted 2,390 disaster events between 1 January and 18 November 2026. 99.24% of them were hydrometeorological, and 644 were floods. Source: BNPB, https://www.bnpb.go.id/berita/bnpb-catat-bencana-hidrometeorologi-dominasi-kejadian-sepanjang-2026, per 18 November 2026. A later wire report gives 2,397 events and 647 floods for a different date, so the date always travels with these numbers.
+
+Floods are the most common disaster here, and the warning usually arrives as water at the door rather than as an app notification. That is the case this page is built for: the ten minutes between noticing water and leaving.
 
 ## Guidance and limits
 
