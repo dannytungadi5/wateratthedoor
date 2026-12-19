@@ -34,25 +34,56 @@
 </style>
 <script>
 (function(){
-  function sync(){
-    var on = window.innerHeight/window.innerWidth >= 1.6 && window.innerWidth >= 768;
-    document.documentElement.classList.toggle('fullscene', on);
+  function isFull(){ return window.innerHeight/window.innerWidth >= 1.6 && window.innerWidth >= 768; }
+  function fit(){
+    var sc=document.querySelector('.scene');
+    if(!sc) return;
+    if(!isFull()){ sc.style.removeProperty('height'); sc.style.removeProperty('width'); return; }
+    sc.style.removeProperty('height'); sc.style.removeProperty('width');
+    var stage=document.querySelector('.stage');
+    if(!stage) return;
+    var r=stage.getBoundingClientRect();
+    var stageW=r.width, stageH=r.height;
+    var hh=Math.min(stageW/0.8, Math.max(160, stageH));
+    sc.style.setProperty('height', hh.toFixed(3)+'px','important');
+    sc.style.setProperty('width', (hh*0.8).toFixed(3)+'px','important');
   }
-  sync();
-  window.addEventListener('resize', sync);
-  window.addEventListener('orientationchange', sync);
+  function settle(){
+    document.documentElement.classList.toggle('fullscene', isFull());
+    fit();
+    var n=0;
+    (function tick(){
+      fit(); n++;
+      if(n<90) requestAnimationFrame(tick);
+    })();
+    [60,200,600,1200,2400].forEach(function(ms){ setTimeout(fit, ms); });
+  }
+  settle();
+  window.addEventListener('resize', settle);
+  window.addEventListener('orientationchange', settle);
+  window.addEventListener('load', settle);
+  document.addEventListener('click', function(){ setTimeout(fit, 40); setTimeout(fit, 220); }, true);
 })();
 </script>
 <style id="fullscene">
-  html.fullscene,html.fullscene body{height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
-  html.fullscene .shell,html.fullscene .shell.wide{display:block!important;height:auto!important;min-height:100dvh!important;max-width:none!important;margin:0!important;padding:8px 14px 18px!important;overflow:visible!important}
-  html.fullscene .headWrap,html.fullscene .shell.wide .headWrap{padding:14px 0 6px!important}
+  html.fullscene,html.fullscene body{height:100%!important;overflow:hidden!important}
+  html.fullscene .shell,html.fullscene .shell.wide{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;max-width:none!important;margin:0!important;padding:8px 14px 10px!important;overflow:hidden!important}
+  html.fullscene .headWrap,html.fullscene .shell.wide .headWrap{flex:0 0 auto!important;padding:14px 0 6px!important}
   html.fullscene .head{padding-right:56px!important}
-  html.fullscene .stage,html.fullscene .shell.wide .stage{display:block!important;flex:none!important;min-height:0!important;margin:6px 0 12px!important;padding:0!important}
-  html.fullscene .scene,html.fullscene .shell.wide .scene{aspect-ratio:1080/1350!important;height:auto!important;width:100%!important;flex:none!important;min-height:0!important;border-radius:16px!important;border:1px solid var(--line)!important}
-  html.fullscene .side{display:block!important;min-height:0!important;overflow:visible!important}
+  html.fullscene .stage,html.fullscene .shell.wide .stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:6px 0 8px!important;padding:0!important}
+  html.fullscene .scene,html.fullscene .shell.wide .scene{flex:0 0 auto!important;min-height:0!important;border-radius:16px!important;border:1px solid var(--line)!important}
+  html.fullscene .side{flex:0 0 auto!important;display:block!important;min-height:0!important;overflow:visible!important}
   html.fullscene .rows{max-height:none!important;overflow:visible!important}
-  html.fullscene .dock{position:static!important}
+  html.fullscene .dock{position:static!important;flex:0 0 auto!important}
+  html.fullscene .compactLed{flex-wrap:wrap!important}
+  html.fullscene .compactLed .chips{flex:1 1 100%!important;min-width:0!important;flex-wrap:wrap!important}
+  html.fullscene .compactLed .chips > *{flex:1 1 150px!important;min-width:150px!important}
+  html.fullscene .compactLed .ledMore{flex:1 1 100%!important}
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+  html[lang=id] .chipTime{display:inline!important}
+  html[lang=id] .chipSep{display:inline!important}
 </style>
 </head>
 <body>

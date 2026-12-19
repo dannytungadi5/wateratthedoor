@@ -1,5 +1,5 @@
 /* Offline after the first load: serve from cache when the network fails. */
-const CACHE = "wateratthedoor-v2";
+const CACHE = "wateratthedoor-v3";
 const ASSETS = ["./", "./index.html", "./app.js"];
 
 self.addEventListener("install", (e) => {

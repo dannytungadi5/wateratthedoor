@@ -1,0 +1,12 @@
+{
+  "name": "Water at the door",
+  "short_name": "Water at the door",
+  "description": "A flood drill you run before the water comes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b11",
+  "theme_color": "#080b11",
+  "icons": [
+    { "src": "/og-cover.png", "sizes": "1200x630", "type": "image/png" }
+  ]
+}
