@@ -477,14 +477,20 @@ const SCENE = {
   // ticks are 32.4 px apart, which is 10 cm, and 8 of them sit above y=1180. Water heights are
   // measured from the floor, so 10/40/80 cm land on the ruler, on the sofa and on the items.
   floorY: 1180,
+  // The room's own floor line, where the wall meets the floor: the printed wall ruler's lowest
+  // tick is at y 920 and its ticks are 32.4 px per 10 cm, so its zero is y 952. Water is measured
+  // from this line, not from floorY: floorY is where the loose objects stand, ~70 cm nearer the
+  // camera, and measuring the water from there put the surface below the back wall and left the
+  // floor behind the sofa and the door dry.
+  waterFloor: 952,
   pxPerCm: 3.24,
   shelves: { top: 589, mid: 686 },
   shelfScale: { 589: 0.5, 686: 0.62 },
   objects: {
     folder: { asp: 1.1738, x: 230, y: 1252, w: 182, rot: -6, sx: 800, sy: 186, sw: 108 },
-    meds: { asp: 0.9235, x: 405, y: 1190, w: 140, rot: 5, sx: 600, sy: 348, sw: 112 },
+    meds: { asp: 0.9235, x: 405, y: 1190, w: 104, rot: 5, sx: 600, sy: 348, sw: 112 },
     laptop: { asp: 1.0438, x: 580, y: 1235, w: 192, rot: -3, sx: 482, sy: 589, sw: 110 },
-    bag: { asp: 0.8473, x: 795, y: 1215, w: 198, rot: 7, sx: 522, sy: 686, sw: 116 },
+    bag: { asp: 0.8473, x: 795, y: 1215, w: 152, rot: 7, sx: 522, sy: 686, sw: 116 },
   },
   cmY: (cm: number) => SCENE.floorY - cm * SCENE.pxPerCm,
   userY: (cm: number) => SCENE.floorY - cm * SCENE.pxPerCm - SCENE.cropTop,
@@ -564,33 +570,35 @@ const Room = defineComponent({
 const GAUGE = { x0: 868, x1: 914, topCm: 130 };
 const Ruler = defineComponent({
   name: "Ruler",
-  description: "Depth gauge on the wall by the door, numbered in centimetres from the floor.",
+  description: "The depth marker, sitting on the room's printed wall ruler, which already carries the scale.",
   props: z.object({ level: reactive(z.number()) }),
   component: ({ props }) => {
     usePanelSize();
+    const field = useStateField<number>("level", props.level);
+    const level = Number(field.value ?? 0);
+    const cm = level === 0 ? 0 : level === 1 ? 10 : level === 2 ? 40 : 80;
     const c = cover();
     const px = (v: number) => c.ox + v * c.s;
-    const at = (v: number) => c.oy + SCENE.cmY(v) * c.s;
-    const w = (GAUGE.x1 - GAUGE.x0) * c.s;
-    const topCm = c.s >= 0.7 ? GAUGE.topCm : 90;
-    const top = at(topCm);
-    const rel = (v: number) => at(v) - top;
+    const y = c.oy + (SCENE.waterFloor - cm * SCENE.pxPerCm) * c.s;
+    const left = px(GAUGE.x0) - 8 * c.s;
+    const width = (GAUGE.x1 - GAUGE.x0 + 12) * c.s;
+    // The room illustration prints the ruler as ticks only, so the numbers are ours: they sit
+    // entirely left of the tick column, on the wall, so no label is ever clipped by the ruler.
     const every = 20 * SCENE.pxPerCm * c.s >= 16 ? 20 : 40;
+    const fs = Math.max(7, Math.min(11, width * 0.34));
     const nums: number[] = [];
     for (let v = 0; v <= 120; v += every) nums.push(v);
-    const ticks: number[] = [];
-    for (let v = 0; v <= topCm; v += 10) ticks.push(v);
     return (
-      <div className="gauge" aria-hidden="true" style={{ left: `${px(GAUGE.x0)}px`, top: `${top}px`, width: `${w}px`, height: `${rel(0)}px` }}>
-        <span className="gaugeFace" />
-        {ticks.map((v) => (
-          <span key={v} className={`gaugeTick${v % 20 === 0 ? " major" : ""}`} style={{ top: `${rel(v)}px`, width: `${(v % 20 === 0 ? 0.38 : 0.22) * w}px` }} />
-        ))}
-        {nums.map((v) => (
-          <span key={`n${v}`} className="gaugeNum" style={{ top: `${rel(v)}px`, fontSize: `${Math.max(7, Math.min(11, w * 0.3))}px` }}>{v}</span>
-        ))}
-        <span className="gaugeUnit" style={{ fontSize: `${Math.max(6.5, Math.min(9, w * 0.26))}px`, top: `${Math.max(1, 2 * c.s)}px` }}>cm</span>
-      </div>
+      <React.Fragment>
+        <div className="gaugeScale" aria-hidden="true" style={{ left: `${c.ox + GAUGE.x0 * c.s - 1}px`, top: 0, height: `${c.h}px` }}>
+          {nums.map((v) => (
+            <span key={v} className="gaugeNum" style={{ top: `${c.oy + (SCENE.waterFloor - v * SCENE.pxPerCm) * c.s}px`, fontSize: `${fs}px` }}>{v}</span>
+          ))}
+        </div>
+        <div className="gauge" aria-hidden="true" style={{ left: `${left}px`, top: `${y}px`, width: `${width}px`, height: 0, opacity: cm === 0 ? 0 : 1 }}>
+          <span className="gaugeMark" />
+        </div>
+      </React.Fragment>
     );
   },
 });
@@ -635,7 +643,7 @@ const RulerBadge = defineComponent({
     const c = cover();
     return (
       <div className="rulerBadge" aria-hidden="true">
-        <span className="cmPill" style={{ left: `${badgeLeft(c)}px`, top: `${c.oy + (SCENE.floorY - shown * SCENE.pxPerCm) * c.s}px` }}>{cm} cm</span>
+        <span className="cmPill" style={{ left: `${badgeLeft(c)}px`, top: `${c.oy + (SCENE.waterFloor - shown * SCENE.pxPerCm) * c.s}px` }}>{cm} cm</span>
       </div>
     );
   },
@@ -653,7 +661,7 @@ const Water = defineComponent({
     const c = cover();
     const W = c.w;
     const H = c.h;
-    const surface = c.oy + (SCENE.floorY - cm * SCENE.pxPerCm) * c.s;
+    const surface = c.oy + (SCENE.waterFloor - cm * SCENE.pxPerCm) * c.s;
     const cx = (v: number) => c.ox + v * c.s;
     // One wavy surface: a repeating crest that slides sideways, over a soft sheen. No hard
     // vertical shapes inside the water, so a submerged object still reads as under it.
@@ -742,12 +750,7 @@ const Water = defineComponent({
           </g>
           </g>
         </g>
-        {cm === 0 ? (
-          <g className="seepG">
-            <rect className="seep" x={cx(884)} y={surface - 7 * c.s} width={126 * c.s} height={7 * c.s} fill="#8fd8f5" opacity="0.85" />
-            <ellipse className="seepRip" cx={cx(886)} cy={surface - 4 * c.s} rx={10 * c.s} ry={2 * c.s} fill="#d9f4ff" opacity="0.7" />
-          </g>
-        ) : null}
+
         </g>
       </svg>
     );
@@ -1139,6 +1142,10 @@ const Plan = defineComponent({
       return { ...r, why, pending, under: under || unavailable, done: !under && !unavailable && (r.obj ? saved : Boolean(ticks[r.k])) };
     });
     const doneCount = rows.filter((r) => r.done).length;
+    // A step that is packed but not finished still counts toward what the counter shows, so the
+    // lift registers at once; the row itself stays unfinished until the bag leaves the floor.
+    const packedCount = rows.filter((r) => r.done || r.pending).length;
+    const packedPending = packedCount - doneCount;
     const prevKeys = PLAN[L].slice(0, which).flatMap((p) => p.rows.map((r) => r.k));
     const prevTotal = prevKeys.length;
     const prevDone = prevKeys.filter((k) => Boolean(ticks[k])).length;
@@ -1379,6 +1386,7 @@ const Plan = defineComponent({
         <div className="planHead">
           <span className="eyebrow">PLAN</span>
           <span className="planTitle">{plan.title}</span>
+          <div className="planTools">
           <button type="button" className="planStatus" aria-haspopup="dialog" onClick={() => setSheet(true)}
             aria-label={L === "id" ? "Status barang dan asumsi 8 cm per menit" : "Item status and the 8 cm per minute assumption"}>
             <span aria-hidden="true">{L === "id" ? "Barang" : "Items"}</span>
@@ -1389,7 +1397,7 @@ const Plan = defineComponent({
             aria-label={L === "id" ? `Rak, ${savedCount} barang tersimpan, ketuk untuk membuka` : `Shelf, ${savedCount} items saved, tap to open`}>
             {L === "id" ? `Rak ${savedCount}` : `Shelf ${savedCount}`}
           </button>
-          <span className="planCount" aria-label={L === "id" ? `${doneCount} dari ${rows.length} langkah selesai` : `${doneCount} of ${rows.length} steps done`}>{doneCount} / {rows.length}
+          <span className={`planCount${packedPending > 0 ? " pend" : ""}`} aria-label={L === "id" ? `${doneCount} dari ${rows.length} langkah selesai${packedPending > 0 ? `, ${packedPending} sudah di tas` : ""}` : `${doneCount} of ${rows.length} steps done${packedPending > 0 ? `, ${packedPending} packed` : ""}`}>{packedCount} / {rows.length}
             {moreBelow && !atEnd && !rowsFit ? <small className="planCue">{L === "id" ? "Gulir ↓" : "Scroll ↓"}</small> : null}
           </span>
           <button type="button" className="planReset" onClick={resetDrill} aria-label={L === "id" ? "Ulangi dari awal" : "Reset drill"} title={L === "id" ? "Ulangi dari awal" : "Reset drill"}>
@@ -1398,6 +1406,7 @@ const Plan = defineComponent({
           <button type="button" className="planCopy" onClick={copy}>
             {copied ? (props.copiedLabel || "Copied") : (props.copyLabel || "Copy plan")}
           </button>
+          </div>
         </div>
 
 
@@ -2129,12 +2138,14 @@ html.alarm .btn.danger{animation:leavePulse 1.5s ease-in-out infinite}
 .rip{animation:rip 7s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.shim rect{animation:none}.rip{animation:none}}
 @keyframes rip{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
-.gauge{position:absolute;pointer-events:none;z-index:2}
+.gauge{position:absolute;pointer-events:none;z-index:3}
+.gaugeMark{position:absolute;left:0;right:0;height:0;border-top:2px solid #f2fdff;box-shadow:0 0 6px rgba(140,230,255,.95),0 0 1px rgba(0,0,0,.55);transform:translateY(-1px)}
 .gaugeFace{position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,#f8f0dd,#e7d9bd);
   border:1px solid #c9b795;box-shadow:0 1px 4px rgba(60,40,20,.32)}
 .gaugeTick{position:absolute;left:0;height:1px;background:#2e2a24;opacity:.8;transform:translateY(-50%)}
 .gaugeTick.major{height:1.5px;opacity:.95}
-.gaugeNum{position:absolute;right:3px;transform:translateY(-50%);color:#2b2a26;font-weight:800;
+.gaugeScale{position:absolute;width:0;pointer-events:none;z-index:3}
+.gaugeNum{position:absolute;right:100%;margin-right:3px;white-space:nowrap;transform:translateY(-50%);color:#2b2a26;font-weight:800;
   font-variant-numeric:tabular-nums;letter-spacing:-.2px;line-height:1}
 .gaugeUnit{position:absolute;left:3px;color:#5b5347;font-weight:700;letter-spacing:.3px}
 .rulerBadge{position:absolute;inset:0;pointer-events:none;z-index:5}
@@ -2290,6 +2301,7 @@ html[lang=id] .chipSep{display:none}
 .plan{padding:10px 12px 10px}
 .planHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
 .planHead{position:relative;z-index:40;background:#0f1622}
+.planTools{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;justify-content:flex-end}
 .planTitle{display:block;font-size:13.5px;font-weight:800;color:#eaf2fb;margin-right:auto;line-height:1.15;
   white-space:normal;overflow:visible;text-overflow:clip;min-width:0;max-width:2.1em;flex:1 1 auto}
 .planTitle{max-width:none}
@@ -2305,6 +2317,7 @@ html[lang=id] .chipSep{display:none}
 }
 .plan .eyebrow{display:none}
 .plan>strong{display:none}
+.planCount.pend{color:#e0a64a}
 .planCount{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#8ce8b6;font-variant-numeric:tabular-nums;
   white-space:nowrap;flex:0 0 auto;display:flex;align-items:center;gap:4px}
 .planList{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
@@ -2717,8 +2730,12 @@ html.roomfail .shell.wide .scene{min-height:420px}
   .planStatus{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 8px;border-radius:8px;
     border:1px solid #2b3d52;background:#101c2b;color:#cfe1f4;font-size:9.5px;font-weight:700;white-space:nowrap;cursor:pointer}
   .planHead .eyebrow{display:none}
-  .planHead{flex-wrap:wrap;row-gap:2px}
+  .planHead{flex-wrap:wrap;row-gap:2px;gap:5px}
   .planTitle{flex:1 1 100%;order:-1;margin-right:0}
+  /* The controls share one line at every phone width: they shrink and ellipsis rather than wrap,
+     so the shelf chip stays put and Copy plan never drops to a second row. */
+  .planTools{flex-wrap:nowrap;gap:5px}
+  .planHead .planShelf,.planHead .planCopy{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 /* Phone: the shelf strip is one compact line (44-48 px) and the plan rows are 40 px, so the six
    rows fit above the dock at rest. Nothing here touches the scene. */
