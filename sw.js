@@ -1,6 +1,6 @@
 /* Offline after the first load: serve from cache when the network fails. */
-const CACHE = "wateratthedoor-v4";
-const ASSETS = ["./", "./index.html", "./app.js"];
+const CACHE = "wateratthedoor-v5";
+const ASSETS = ["./", "./index.html", "./app.js", "./room.jpg", "./obj-bag.png", "./obj-folder.png", "./obj-laptop.png", "./obj-medicine.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
