@@ -16,7 +16,7 @@ Three ways in, chosen in one tap:
 
 Inside the water levels, the drawing does the work. Water rises through the house over about two seconds. The things water ruins light up one after another, and tapping one lifts it to the safe shelf in the drawing. The electricity advice changes as the water climbs: from "switch the breaker off from a dry place" to a red screen that only lets you leave.
 
-The evacuation screen is a full-screen red takeover with one message, three lines and a tap-to-call button. It never carries a checklist.
+The evacuation screen is a full-screen red takeover with one message, three lines of instructions and a line pointing you to your local emergency services. It never carries a checklist, and there is no call button.
 
 ## How it is built
 
