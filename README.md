@@ -26,7 +26,7 @@ The drawing is written as **OpenUI Lang statements**, not as a single hand-built
 
 ```
 root = $mode == "leave" ? leave : shell
-shell = Shell("Water at the door? You have ten minutes.", "...", [scene, safety, panel, evacDock])
+shell = Shell("Water at the door? Try a flood drill.", "...", [scene, safety, panel, evacDock])
 scene = Scene([house, water, doc, meds, elec, bag])
 house = House($level < 2)
 water = Water($level)
