@@ -84,6 +84,16 @@ const Shell = defineComponent({
         setHideChips((prev) => (prev === hide ? prev : hide));
         const stage = document.querySelector(".shell .stage") as HTMLElement | null;
         if (stage) stage.style.flex = "";
+        const shellEl = document.querySelector(".shell") as HTMLElement | null;
+        const sceneEl = document.querySelector(".shell .scene") as HTMLElement | null;
+        const sideEl = document.querySelector(".shell .side") as HTMLElement | null;
+        if (shellEl && sceneEl && sideEl) {
+          const sL = sceneEl.getBoundingClientRect().left;
+          const sCs = window.getComputedStyle(sideEl);
+          const sR = sideEl.getBoundingClientRect().right - (parseFloat(sCs.paddingRight) || 0);
+          shellEl.style.setProperty("--dockL", `${Math.max(0, Math.round(sL))}px`);
+          shellEl.style.setProperty("--dockR", `${Math.max(0, Math.round(window.innerWidth - sR))}px`);
+        }
       };
       const run = () => {
         if (!alive) return;
@@ -1825,7 +1835,8 @@ html[lang=id] .chipSep{display:none}
   .shell.open .stage,.shell:not(.wide) .stage{flex:0 0 36dvh;height:36dvh;min-height:200px}
   .shell.open .head h1{font-size:17px;line-height:1.04;margin:0 0 3px}
   .shell.open .head .sub{font-size:11px;line-height:1.22;margin:0 0 4px}
-  .shell.open .stage{flex:0 0 33.5dvh;height:33.5dvh;min-height:200px}
+  .shell:not(.wide) .sideContent.fadeB{mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent)}
+  .shell:not(.wide) .sideContent.fadeT.fadeB{mask-image:linear-gradient(to bottom,transparent,#000 18px,#000 calc(100% - 30px),transparent)}
   .shell.open .planHead{padding:2px 0 1px}
   .shell.open .planTitle{font-size:12px}
   .shell.open .planRow{min-height:40px;padding:0 6px}
@@ -1938,14 +1949,17 @@ html[lang=id] .chipSep{display:none}
 .shell .side .sideContent > .planWrap{flex:0 1 auto !important;min-height:0;max-height:none}
 .shell .side .sideContent > .planWrap > .plan{flex:0 0 auto}
 .shell:not(.wide) .stage{flex:1 1 0;min-height:34dvh;max-height:none}
+@media (max-width:767px) and (max-height:880px){
+  .shell.open:not(.wide) .stage{flex:0 0 auto;height:calc(34dvh - 45px);min-height:190px}
+}
 .shell.dockFloat{grid-template-areas:"head head" "stage side";padding-bottom:0}
 .shell.dockFloat .headWrap{grid-area:head}
 .shell.dockFloat .stage{grid-area:stage}
 .shell.dockFloat .side{grid-area:side;padding-bottom:calc(var(--dockH,126px) + 6px)}
 .shell.dockFloat .side > .sideContent{margin-top:auto}
 .shell.dockFloat .side > .under{margin-bottom:auto}
-.shell.dockFloat .side .dock{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 22px calc(10px + env(safe-area-inset-bottom));z-index:40;background:linear-gradient(to top,rgba(8,11,17,.99) 55%,rgba(8,11,17,.9));border-top:1px solid #1b2a3d;backdrop-filter:none}
-.shell.dockFloat .side .dockInner{max-width:560px;margin:0 auto}
+.shell.dockFloat .side .dock{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px var(--dockR,22px) calc(10px + env(safe-area-inset-bottom)) var(--dockL,22px);z-index:40;background:linear-gradient(to top,rgba(8,11,17,.99) 55%,rgba(8,11,17,.9));border-top:1px solid #1b2a3d;backdrop-filter:none}
+.shell.dockFloat .side .dockInner{max-width:none;margin:0}
 .shell.dockFloat .side .sideContent{flex:0 1 auto}
 .shell.dockFloat .stage{margin-bottom:calc(var(--dockH,130px) + 6px)}
 @media (min-width:1024px){
