@@ -898,6 +898,11 @@ html[lang=id] .chipSep{display:none}
 @media (max-width:767px) and (max-height:880px){
   .shell.open:not(.wide) .stage{flex:0 0 auto;height:calc(34dvh - 45px);min-height:190px}
 }
+@media (max-width:767px) and (min-height:761px) and (max-height:880px){
+  .shell.open:not(.wide) .stage{flex:1 1 auto;height:auto;min-height:120px}
+  .shell.open:not(.wide) .sideContent{flex:0 0 auto;overflow:visible}
+  .shell.open:not(.wide) .under .compactLed{display:none}
+}
 .shell.dockFloat{grid-template-areas:"head head" "stage side";padding-bottom:0}
 .shell.dockFloat .headWrap{grid-area:head}
 .shell.dockFloat .stage{grid-area:stage}
