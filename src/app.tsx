@@ -255,21 +255,24 @@ function savedAbove(order: number, depth: number, lift: Record<number, boolean>)
   if (!lift[order] || (order === 3 && !lift[4])) return false;
   return destination(order)[1] < SCENE.cmY(depth);
 }
-const BAND = { top: 480, bottom: 1300 };
+// Fit the 1080x1350 photo to the frame. On tall screens that are at least 768 px wide the whole
+// room is shown (width-fit, nothing cropped, the page scrolls instead); everywhere else the photo
+// covers the frame, and when that means a horizontal crop it is centred on the four items rather
+// than the photo's middle, so the folder and the bag lose about the same at the edges.
+const ITEM_BAND_X = 516.5;
 function cover() {
   const w = PANEL.w || 1;
   const h = PANEL.h || 1;
-  const portrait = typeof window !== "undefined" && (window.matchMedia("(max-width:767px)").matches || (window.innerWidth < window.innerHeight && window.innerWidth < 1024));
-  if (portrait) {
+  if (typeof window !== "undefined" && window.innerWidth >= 768 && window.innerHeight / window.innerWidth >= 1.6) {
     const s = w / 1080;
-    return { w, h, s, ox: 0, oy: h - BAND.bottom * s };
+    return { w, h, s, ox: 0, oy: 0 };
   }
-  if (typeof window !== "undefined" && window.innerWidth >= 1024) {
-    const sc = Math.max(w / 1080, h / 1350);
-    return { w, h, s: sc, ox: (w - 1080 * sc) / 2, oy: h - 1280 * sc };
-  }
-  const s = Math.min(w / 1080, h / 1350);
-  return { w, h, s, ox: (w - 1080 * s) / 2, oy: (h - 1350 * s) / 2 };
+  const bottom = layoutMode() === "wide" ? 1280 : 1300;
+  const s = Math.max(w / 1080, h / bottom);
+  const wide = 1080 * s;
+  let ox = (w - wide) / 2;
+  if (wide > w + 0.5) ox = Math.min(0, Math.max(w - wide, w / 2 - ITEM_BAND_X * s));
+  return { w, h, s, ox, oy: h - bottom * s };
 }
 
 const SCENE = {
