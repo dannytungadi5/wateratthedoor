@@ -32,6 +32,28 @@
   #root{min-height:100dvh}
   button{font-family:inherit}
 </style>
+<script>
+(function(){
+  function sync(){
+    var on = window.innerHeight/window.innerWidth >= 1.6 && window.innerWidth >= 768;
+    document.documentElement.classList.toggle('fullscene', on);
+  }
+  sync();
+  window.addEventListener('resize', sync);
+  window.addEventListener('orientationchange', sync);
+})();
+</script>
+<style id="fullscene">
+  html.fullscene,html.fullscene body{height:auto!important;overflow-y:auto!important;overflow-x:hidden!important}
+  html.fullscene .shell,html.fullscene .shell.wide{display:block!important;height:auto!important;min-height:100dvh!important;max-width:none!important;margin:0!important;padding:8px 14px 18px!important;overflow:visible!important}
+  html.fullscene .headWrap,html.fullscene .shell.wide .headWrap{padding:14px 0 6px!important}
+  html.fullscene .head{padding-right:56px!important}
+  html.fullscene .stage,html.fullscene .shell.wide .stage{display:block!important;flex:none!important;min-height:0!important;margin:6px 0 12px!important;padding:0!important}
+  html.fullscene .scene,html.fullscene .shell.wide .scene{aspect-ratio:1080/1350!important;height:auto!important;width:100%!important;flex:none!important;min-height:0!important;border-radius:16px!important;border:1px solid var(--line)!important}
+  html.fullscene .side{display:block!important;min-height:0!important;overflow:visible!important}
+  html.fullscene .rows{max-height:none!important;overflow:visible!important}
+  html.fullscene .dock{position:static!important}
+</style>
 </head>
 <body>
 <div id="root"></div>
