@@ -31,6 +31,19 @@
     -webkit-text-size-adjust:100%}
   #root{min-height:100dvh}
   button{font-family:inherit}
+  #boot{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);color:var(--ink)}
+  .bootInner{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px}
+  .bootMark{position:relative;width:34px;height:34px;border-radius:9px;background:var(--water);overflow:hidden;display:block}
+  .bootMark::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:var(--water-edge);
+    animation:bootRise 1.5s ease-in-out infinite alternate}
+  @keyframes bootRise{from{height:26%}to{height:72%}}
+  .bootTitle{margin:0;font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .bootSub{margin:0;font-size:12px;color:var(--dim)}
+  .bootBar{display:block;width:120px;height:3px;border-radius:2px;background:#1b2a3d;overflow:hidden}
+  .bootBar i{display:block;height:100%;width:40%;background:var(--water-edge);animation:bootSlide 1.1s ease-in-out infinite}
+  @keyframes bootSlide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+  @media (prefers-reduced-motion:reduce){.bootMark::after,.bootBar i{animation:none}}
 </style>
 <script>
 (function(){
@@ -87,6 +100,14 @@
 </style>
 </head>
 <body>
+<div id="boot">
+  <div class="bootInner">
+    <span class="bootMark" aria-hidden="true"></span>
+    <p class="bootTitle">Water at the door</p>
+    <p class="bootSub">Loading the drill &middot; Memuat simulasi</p>
+    <span class="bootBar" aria-hidden="true"><i></i></span>
+  </div>
+</div>
 <div id="root"></div>
 <script src="app.js"></script>
 </body>
