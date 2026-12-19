@@ -77,10 +77,7 @@ const Shell = defineComponent({
         const sideH = side.clientHeight;
         const availWith = sideH - underH - dockH;
         const availNo = sideH - (underH - chipsH) - dockH;
-        let hide: boolean;
-        if (contentH <= availWith) hide = false;
-        else if (contentH <= availNo) hide = true;
-        else hide = availWith < 150;
+        const hide = window.innerHeight < 700;
         setHideChips((prev) => (prev === hide ? prev : hide));
         const stage = document.querySelector(".shell .stage") as HTMLElement | null;
         if (stage) stage.style.flex = "";
@@ -1237,6 +1234,7 @@ const T = {
     bagTitle: "What goes in the go-bag",
     bagBody: "Important papers, clothes, medicine, torch, whistle, phone and charger, food and water for three days.",
     fraud: "Flood aid never asks for a transfer or a one-time code.",
+    sourcesLabel: "SOURCES",
     sources: `Guidance: BNPB, CDC and the US National Weather Service, checked ${SOURCE_CHECKED.en}.`,
     copyPlan: "Copy plan",
     copied: "Copied",
@@ -1315,6 +1313,7 @@ const T = {
     bagTitle: "Isi tas siaga",
     bagBody: "Surat penting, pakaian, obat, senter, peluit, HP dan charger, makanan dan air untuk tiga hari.",
     fraud: "Bantuan banjir tidak pernah minta transfer atau kode OTP.",
+    sourcesLabel: "SUMBER",
     sources: `Panduan: BNPB, CDC, dan Dinas Cuaca AS, dicek ${SOURCE_CHECKED.id}.`,
     copyPlan: "Salin rencana",
     copied: "Tersalin",
@@ -1356,7 +1355,7 @@ root = $leave ? leave : shell
 leave = LeaveScreen("${t.evac}", ["${t.leaveLines[0]}", "${t.leaveLines[1]}", "${t.leaveLines[2]}"], "${t.callLabel}", "", "${t.backLabel}", "${t.leaveFoot}", @Set($leave, false))
 
 shell = Shell($mode == "water" || $mode == "done" ? "" : "${t.headline}", $mode == "open" ? "${t.sub}" : "", [scene], $mode == "water" || $mode == "done", $mode == "water" ? ($level == 1 ? "${t.ankle} · 10 CM" : $level == 2 ? "${t.knee} · 40 CM" : $level == 3 ? "${t.waist} · 80 CM" : "") : "", $mode == "open", "${t.subShort}", [planCard, panel], "", [evacDock], "${t.scrollCue}", "${t.scrollStart}", [safety, srcCard, closing, ledger])
-srcCard = Card("", "${t.sources} ${t.limits}", "neutral", "SOURCES", "srcCard")
+srcCard = Card("", "${t.sources} ${t.limits}", "neutral", "${t.sourcesLabel}", "srcCard")
 ledger = Ledger($level, "${lang}")
 scene = Scene([room, water, ruler, doc, meds, elec, bag], $level == 3)
 room = Room("", $level >= 2 ? "hot" : "")
@@ -1411,7 +1410,7 @@ panelDone = Rows([d1, dBag, dFraud, dSources])
 d1 = Card("${t.doneTitle}", "${t.doneBody}", "safe", "YOU ARE OUT")
 dBag = Card("${t.bagTitle}", "${t.bagBody}", "neutral", "TAKE WITH YOU")
 dFraud = Line("${t.fraud}", "warn")
-dSources = Card("", "${t.sources} ${t.limits}", "neutral", "SOURCES")
+dSources = Card("", "${t.sources} ${t.limits}", "neutral", "${t.sourcesLabel}")
 
 ankle = LevelBtn("${t.ankle}", "10 cm", $level == 1, Action([@Set($mode, "water"), @Set($level, 1)]))
 knee = LevelBtn("${t.knee}", "40 cm", $level == 2, Action([@Set($mode, "water"), @Set($level, 2)]))
@@ -1954,6 +1953,11 @@ html[lang=id] .chipSep{display:none}
 .shell:not(.wide) .stage{flex:1 1 0;min-height:34dvh;max-height:none}
 @media (max-width:767px) and (max-height:880px){
   .shell.open:not(.wide) .stage{flex:0 0 auto;height:calc(34dvh - 45px);min-height:190px}
+}
+@media (max-width:767px) and (min-height:761px) and (max-height:880px){
+  .shell.open:not(.wide) .stage{flex:1 1 auto;height:auto;min-height:120px}
+  .shell.open:not(.wide) .sideContent{flex:0 0 auto;overflow:visible}
+  .shell.open:not(.wide) .under .compactLed{display:none}
 }
 .shell.dockFloat{grid-template-areas:"head head" "stage side";padding-bottom:0}
 .shell.dockFloat .headWrap{grid-area:head}

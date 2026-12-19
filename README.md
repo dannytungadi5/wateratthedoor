@@ -61,6 +61,8 @@ npx esbuild src/app.tsx --bundle --outfile=app.js --loader:.tsx=tsx \
   --define:process.env.NODE_ENV='"production"' --minify
 ```
 
+A rebuild reproduces the behaviour of the `app.js` served live, not the same bytes: the minifier, and the versions of React and the OpenUI packages, change the output size and hash. Compare what the page does, not file hashes.
+
 ## Guidance and limits
 
 Safety wording follows published public guidance, checked 19 December 2026:
