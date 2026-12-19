@@ -413,7 +413,8 @@ function shelfLayout() {
     slotW = two;
   }
   const rows = Math.ceil(4 / cols);
-  const itemH = Math.max(34, Math.min(60, slotW * 0.8, h * 0.18));
+  const mobileShelf = typeof window !== "undefined" && window.innerWidth < 1024;
+  const itemH = Math.max(28, Math.min(60, slotW * (mobileShelf ? 0.6 : 0.8), h * (mobileShelf ? 0.15 : 0.18)));
   const labelH = Math.max(11, Math.min(14, itemH * 0.42));
   const rowH = Math.round(itemH + 3 + labelH + 4);
   const bandW = Math.round(slotW * cols + gapX * (cols - 1));
@@ -702,6 +703,11 @@ const Water = defineComponent({
             <stop offset="45%" stopColor="#cdeef8" stopOpacity="0.18" />
             <stop offset="100%" stopColor="#bfe6f0" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id="wNear" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0b4657" stopOpacity="0" />
+            <stop offset="55%" stopColor="#0b4657" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#073441" stopOpacity="0.5" />
+          </linearGradient>
           <linearGradient id="wEdge" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#f4fdff" stopOpacity="0.8" />
             <stop offset="100%" stopColor="#f4fdff" stopOpacity="0" />
@@ -709,7 +715,7 @@ const Water = defineComponent({
         </defs>
         <g clipPath="url(#wClip)">
         <g className="water" style={{ transform: `translateY(${surface}px)`, opacity: cm === 0 ? 0 : 1 }}>
-          <g className="wBodyG" style={{ opacity: cm === 10 ? 0.52 : cm === 40 ? 0.86 : 1 }}>
+          <g className="wBodyG" style={{ opacity: cm === 10 ? 0.72 : cm === 40 ? 0.9 : 1 }}>
             <rect x="0" y="0" width={W} height={H} fill="url(#wBody)" />
           </g>
           <g className="wTopG" style={{ ["--per" as any]: `${per}px` }}>
@@ -748,6 +754,9 @@ const Water = defineComponent({
           <g className="damp" opacity={cm === 10 ? 0.5 : 0.32}>
             <rect x="0" y="12" width={W} height="14" fill="url(#wDamp)" />
           </g>
+          {/* The near carpet sits far below the waterline, so at ankle depth the body alone reads
+              thin. This deepens the foreground only, leaving the surface line where it is. */}
+          <rect x="0" y={H * 0.5} width={W} height={H * 0.5} fill="url(#wNear)" opacity={cm === 10 ? 0.9 : cm === 40 ? 0.5 : 0.22} />
           </g>
         </g>
 
@@ -2334,8 +2343,8 @@ html[lang=id] .chipSep{display:none}
 .planRow.pending{border-color:rgba(224,166,74,.5)}
 .planRow.pending .ptxt small{color:#e6c68a}
 .planRow.done .pbox{background:#3f9c6d;border-color:#3f9c6d}
-.planRow.done .ptxt b{text-decoration:line-through;opacity:.6}
-.planRow.done .ptxt small{opacity:.45}
+.planRow.done .ptxt b{text-decoration:line-through;opacity:.82}
+.planRow.done .ptxt small{opacity:1;color:#c9d8e6}
 .planRow.locked{background:#0e1620;border-color:#1b2836;cursor:default;opacity:.75}
 .planRow.locked .ptxt b{color:#8fa3bd}
 .planRow.locked .ptxt small{color:#c99a2e}
@@ -2515,8 +2524,8 @@ html[lang=id] .chipSep{display:none}
 .sceneZoom{position:absolute;inset:0;transform:scale(var(--zoom,1));transform-origin:50% 66%}
 .shelfBand{position:absolute;z-index:6;pointer-events:none;border-radius:12px;background:#0d1622;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.45)}
-.shelfBoard{position:absolute;left:3px;right:3px;height:4px;border-radius:2px;
-  background:linear-gradient(180deg,#b98a55,#6b4525);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.shelfBoard{position:absolute;left:0;right:0;height:5px;border-radius:2px;
+  background:linear-gradient(180deg,#c99a63,#7a4f2a 62%,#5a3719);box-shadow:0 2px 5px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 .shelfSlot{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.15}
 .shelfSlot b{display:block;font-weight:700;letter-spacing:.2px;color:#9fb3c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shelfSlot.on b{color:#eaf2fb}
@@ -2525,13 +2534,13 @@ html[lang=id] .chipSep{display:none}
 @media (max-width:1023px){
   .item.up{display:block!important}
   .shelfBand{background:transparent;box-shadow:none}
+  .shelfBoard{height:6px;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.45)}
   .shelfSlot{display:none}
 }
 @media (min-width:1024px){.shelfBand{display:none}}
 .item.up{display:none}
-.item.up::before{content:"";position:absolute;left:-8px;right:-8px;top:-7px;bottom:1px;border-radius:9px;
-  background:radial-gradient(64% 64% at 50% 40%,#2b3949,#16202d 78%);
-  border:1px solid rgba(255,255,255,.18);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.item.up::before{content:"";position:absolute;left:-2px;right:-2px;top:0;bottom:-2px;border-radius:6px;
+  background:radial-gradient(70% 60% at 50% 85%,rgba(24,34,46,.45),rgba(24,34,46,0) 78%)}
 .shelfSlot::before{display:none}
 .sideCue{display:none}
 .planCue{display:block;white-space:nowrap;color:#b9d5ef;font-size:9px;font-weight:600;letter-spacing:0}
